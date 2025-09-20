@@ -1,0 +1,99 @@
+<%+header%>
+
+  <h2>
+    <a name="content" id="content">
+      <%:Wake-on-LAN Agent%>
+    </a>
+  </h2>
+
+  <div class="cbi-map">
+    <div class="cbi-section">
+      <h3>
+        <%:Service Status%>
+      </h3>
+      <div class="cbi-value">
+        <label class="cbi-value-title">
+          <%:Status%>
+        </label>
+        <div class="cbi-value-field" id="service-status">
+          <em>
+            <%:Loading...%>
+          </em>
+        </div>
+      </div>
+      <div class="cbi-value">
+        <label class="cbi-value-title">
+          <%:MQTT Connection%>
+        </label>
+        <div class="cbi-value-field" id="mqtt-status">
+          <em>
+            <%:Checking...%>
+          </em>
+        </div>
+      </div>
+      <div class="cbi-value">
+        <label class="cbi-value-title">
+          <%:Last Wake Command%>
+        </label>
+        <div class="cbi-value-field" id="last-wake">
+          <em>
+            <%:None%>
+          </em>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cbi-map">
+    <div class="cbi-section">
+      <h3>
+        <%:Quick Actions%>
+      </h3>
+      <div class="cbi-value">
+        <div class="cbi-value-field">
+          <button class="cbi-button cbi-button-apply" onclick="testMQTT()">Test MQTT Connection</button>
+          <button class="cbi-button cbi-button-neutral" onclick="restartService()">Restart Service</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="text/javascript">
+    function updateStatus () {
+      XHR.get('<%=url("admin/network/wakeonlan/status")%>', null, function (x, data) {
+        if (data && data.status) {
+          document.getElementById('service-status').innerHTML =
+            '<span style="color: green;">● ' + data.status + '</span>';
+        }
+        if (data && data.mqtt_connected !== undefined) {
+          document.getElementById('mqtt-status').innerHTML =
+            data.mqtt_connected ?
+              '<span style="color: green;">● Connected</span>' :
+              '<span style="color: red;">● Disconnected</span>';
+        }
+        if (data && data.last_wake) {
+          document.getElementById('last-wake').innerHTML = data.last_wake;
+        }
+      });
+    }
+
+    function testMQTT () {
+      // Test MQTT connection
+      alert('MQTT connection test not implemented yet');
+    }
+
+    function restartService () {
+      if (confirm('Are you sure you want to restart the Wake-on-LAN service?')) {
+        XHR.get('<%=url("admin/network/wakeonlan/restart")%>', null, function (x, data) {
+          alert('Service restart command sent');
+          setTimeout(updateStatus, 2000);
+        });
+      }
+    }
+
+    // Update status every 5 seconds
+    setInterval(updateStatus, 5000);
+    updateStatus();
+  </script>
+
+  <%+footer%>
